@@ -55,6 +55,26 @@ unused-call-result = false     #  39 — mostly `conn.execute(...)`, whose retur
 # body-checking is unaffected. The check we actually want is `implicit-any` — a
 # type *degrading* to Any — and that family is on via the preset.
 explicit-any = false
+# `explicit-any-use` (505 when pyrefly 1.5 added it, GH-110) flags each *use*
+# of a value whose declared type is `Any`: an `argparse.Namespace` attribute, a
+# Starlette `Message` value, a `json.loads` result. It counts the same tokens
+# as `explicit-any` once per read, so it follows `explicit-any` off.
+# `just check-any` ratchets the `Any` tokens in `src/` themselves.
+explicit-any-use = false
+
+# `partially-unknown-type` (47 when pyrefly 1.5 added it, GH-110). The PR that
+# adopted 1.5 fixed the 19 that were ours. The 28 left are outside our code:
+# - 18 pass an `async def` as an argument: each route decorator, each
+#   middleware's `await self.app(scope, receive, send)`, and
+#   `create_app(on_startup=...)`. pyrefly counts typeshed's
+#   `Coroutine[Any, Any, T]` as an implicit Any.
+# - 10 read third-party values typed without parameters: Starlette's
+#   `Response.media_type` (6), `isal_zlib.compressobj`'s `zdict` (2),
+#   `zipstream.ZipStream.add`, and pyarrow-stubs' `Array[Unknown]` in polars'
+#   `from_arrow`.
+# Turn it on again once pyrefly stops counting a coroutine's `Any`, and fix
+# whatever of ours it finds then.
+partially-unknown-type = false
 
 # No longer subtracted, each fixed to zero when pyrefly became the only
 # checker: `unknown-argument-type` and `unknown-variable-type` (11 between

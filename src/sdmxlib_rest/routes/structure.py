@@ -720,7 +720,7 @@ def _stub(artefact: object) -> object:
 #: Lazy* wrapper class name -> (concrete class, the field holding its items).
 #: The items are what make a lazy artefact expensive; everything else is read
 #: off the wrapper.
-_LAZY_STUB_SPECS: dict[str, tuple[type, str]] = {
+_LAZY_STUB_SPECS: dict[str, tuple[type[sl.Codelist | sl.Hierarchy], str]] = {
     "LazyCodelist": (sl.Codelist, "codes"),
     "LazyHierarchy": (sl.Hierarchy, "tree"),
 }
@@ -751,8 +751,10 @@ def _stub_lazy(artefact: object) -> object | None:
         f.alias: getattr(artefact, f.name) for f in attrs_fields(cls) if f.init and f.name != items_field
     }
     kwargs[items_field] = []
-    stub: object = cls(**kwargs)
-    return stub
+    # The fields were read off `cls` itself, so the keywords match its
+    # constructor; no static type ties a dict's keys to one class's fields.
+    construct: Callable[..., object] = cls
+    return construct(**kwargs)
 
 
 def _stub_of(artefact: object) -> object:
@@ -848,8 +850,7 @@ def _resolve_dataflows_referencing_scheme(
     df_urns: list[str] = []
     seen: set[str] = set()
     for cat_raw in registry.get_all(sl.Categorisation):
-        materialize = getattr(cat_raw, "materialize", None)
-        cat = materialize() if callable(materialize) else cat_raw
+        cat = _materialize(cat_raw)
         if not isinstance(cat, sl.Categorisation) or cat.target is None or cat.source is None:
             continue
         target_urn = str(cat.target.urn)
@@ -1032,8 +1033,7 @@ def _walk_dataflow_categorisations(dataflow: sl.Dataflow, registry: sl.EditionRe
     out: list[object] = []
     seen_schemes: set[str] = set()
     for cat_raw in registry.get_all(sl.Categorisation):
-        materialize = getattr(cat_raw, "materialize", None)
-        cat = materialize() if callable(materialize) else cat_raw
+        cat = _materialize(cat_raw)
         if not isinstance(cat, sl.Categorisation) or cat.source is None or cat.target is None:
             continue
         if str(cat.source.urn) != df_urn:
@@ -1105,8 +1105,7 @@ def _append_hierarchy_associations_for_dsd(
     # ``urn:sdmx:org.sdmx.infomodel.datastructure.Dimension=<ag>:<dsd-id>(<ver>).<dim-id>``.
     dim_urn_prefix = f"urn:sdmx:org.sdmx.infomodel.datastructure.Dimension={dsd.agency_id}:{dsd.id}({dsd.version})."
     for ha_raw in registry.get_all(sl.HierarchyAssociation):
-        materialize = getattr(ha_raw, "materialize", None)
-        ha = materialize() if callable(materialize) else ha_raw
+        ha = _materialize(ha_raw)
         if not isinstance(ha, sl.HierarchyAssociation):
             continue
         linked_object = ha.linked_object

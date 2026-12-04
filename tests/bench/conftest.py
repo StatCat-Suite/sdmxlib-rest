@@ -160,7 +160,7 @@ def edition() -> Iterator[Edition]:
             sidecar, join_keys = candidate, shared
             break
 
-    sidecar_only = set() if sidecar is None else set(_columns(conn, sidecar)) - set(main_cols)
+    sidecar_only: set[str] = set() if sidecar is None else set(_columns(conn, sidecar)) - set(main_cols)
     dims = tuple(c for c in main_cols if not c.startswith(_MEASURE_PREFIXES) and c not in sidecar_only)
     counted = conn.execute(f"SELECT count(*) FROM {main}").fetchone()
     assert counted is not None, "count(*) always returns a row"

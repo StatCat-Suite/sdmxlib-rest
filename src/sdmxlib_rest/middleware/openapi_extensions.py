@@ -13,7 +13,7 @@ markers. See `apply_vendor_markers`.
 
 from __future__ import annotations
 
-from typing import Any, Final, cast
+from typing import Any, Final, TypeIs
 
 # Vendor query parameters across all routes. The shared
 # `apply_vendor_markers` walks every operation and tags any
@@ -54,7 +54,17 @@ _VENDOR_PATH_TEMPLATES: Final[frozenset[str]] = frozenset(
 )
 
 
-def _tag_vendor_param(param: dict[str, Any]) -> None:
+def _is_json_object(value: object) -> TypeIs[dict[str, object]]:
+    """Whether ``value`` is a JSON object; its keys are strings, as JSON's always are."""
+    return isinstance(value, dict)
+
+
+def _is_json_array(value: object) -> TypeIs[list[object]]:
+    """Whether ``value`` is a JSON array."""
+    return isinstance(value, list)
+
+
+def _tag_vendor_param(param: dict[str, object]) -> None:
     """Set ``x-vendor: true`` on one OpenAPI parameter object."""
     param["x-vendor"] = True
 
@@ -64,7 +74,7 @@ _PATH_ITEM_NON_METHOD_KEYS: Final[frozenset[str]] = frozenset(
 )
 
 
-def _tag_vendor_operation(op: dict[str, Any]) -> None:
+def _tag_vendor_operation(op: dict[str, object]) -> None:
     """Set ``x-vendor: true`` on one OpenAPI operation object."""
     op["x-vendor"] = True
 
@@ -82,24 +92,22 @@ def apply_vendor_markers(spec: dict[str, Any]) -> dict[str, Any]:
     """
     paths = spec.get("paths") or {}
     for path_template, path_item in paths.items():
-        if not isinstance(path_item, dict):
+        if not _is_json_object(path_item):
             continue
         path_is_vendor = path_template in _VENDOR_PATH_TEMPLATES
-        # OpenAPI path-item keys are strings; `isinstance` alone narrows to dict[Unknown, Unknown].
-        for method_name, op in cast("dict[str, Any]", path_item).items():
+        for method_name, op in path_item.items():
             if method_name in _PATH_ITEM_NON_METHOD_KEYS or method_name.startswith("x-"):
                 continue
-            if not isinstance(op, dict):
+            if not _is_json_object(op):
                 continue
             if path_is_vendor:
                 _tag_vendor_operation(op)
-            params: list[object] = op.get("parameters", []) or []
+            params = op.get("parameters")
+            if not _is_json_array(params):
+                continue
             for param in params:
-                if not isinstance(param, dict):
-                    continue
-                param_obj = cast("dict[str, Any]", param)
-                if param_obj.get("name") in _VENDOR_PARAM_NAMES:
-                    _tag_vendor_param(param_obj)
+                if _is_json_object(param) and param.get("name") in _VENDOR_PARAM_NAMES:
+                    _tag_vendor_param(param)
     return spec
 
 

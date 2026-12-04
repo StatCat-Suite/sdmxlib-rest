@@ -113,7 +113,7 @@ def _code_lines(text: str) -> list[str]:
     try:
         values = _any_values(ast.parse(text))
     except SyntaxError:
-        values = set()
+        values: set[tuple[int, int]] = set()
     _blank_tokens(blanked, tokens, values)
     # Docstrings are string *expressions*; blank them via the AST, which knows
     # which strings are statements and which are values.
@@ -122,10 +122,10 @@ def _code_lines(text: str) -> list[str]:
     except SyntaxError:
         return blanked
     for node in ast.walk(tree):
-        body = getattr(node, "body", None)
-        if not isinstance(body, list) or not body:
+        # Only these four hold a docstring.
+        if not isinstance(node, ast.Module | ast.ClassDef | ast.FunctionDef | ast.AsyncFunctionDef) or not node.body:
             continue
-        first: object = body[0]
+        first = node.body[0]
         if isinstance(first, ast.Expr) and isinstance(first.value, ast.Constant) and isinstance(first.value.value, str):
             for row in range(first.lineno - 1, (first.end_lineno or first.lineno)):
                 blanked[row] = ""
