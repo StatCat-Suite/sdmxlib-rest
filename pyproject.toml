@@ -45,9 +45,11 @@ dependencies = [
     # lets sdmxlib-rest install beside a statcatlib that requires 0.88. 0.89 gives
     # the time dimension of an availability constraint as a `TimeRange`, and
     # `/availability` builds its range with 0.89's `sl.period_range` so live
-    # and baked constraints agree (GH-102).
+    # and baked constraints agree (GH-102). 0.90 to 0.95 add the migration
+    # package, `sl.diff`, `sl.rewrite` and FMR support, keep store schema 2.52 and
+    # list no breaking change, so `src` needs no change.
     # Capped at the next minor while sdmxlib is pre-1.0, where a minor may break.
-    "sdmxlib>=0.89,<0.90",
+    "sdmxlib>=0.95,<0.96",
     "attrs>=24",
     # 0.133 is the first FastAPI that lets Starlette past 1.0.
     "fastapi>=0.133",
@@ -63,8 +65,9 @@ dependencies = [
     # and DuckDB 1.5 cannot open them. Within a major, a DuckDB upgrade is a
     # performance decision, not a correctness risk: sdmxlib's runtime
     # scan-integrity guard refuses a store whose scans lose rows whatever
-    # version is installed (their #400).
-    "duckdb>=2.0",
+    # version is installed (their #400). 2.0.1 fixes 2.0.0's hangs and crashes
+    # at interpreter exit and its `nanobind: leaked` report after a test run.
+    "duckdb>=2.0.1",
     "polars>=2.0",
     "pyarrow>=26",
     # 3.11.1: the first with CPython 3.14 wheels; 3.11.0 builds only on nightly Rust.
@@ -156,7 +159,7 @@ dev = [
     "httpx2>=2.0",
     # Capped at the next minor for the same reason as pyrefly below: ruff
     # minors stabilise rules, and `select = ["ALL"]` turns each one on.
-    "ruff>=0.17.1,<0.18",
+    "ruff>=0.17.6,<0.18",
     # Capped at the next minor: under `preset = "all"` a pyrefly minor can add
     # a rule, and without a cap it lands in CI unannounced — 1.4 did exactly
     # that with `unknown-attribute-access`. Raise it deliberately, on its own.
