@@ -8,6 +8,25 @@ Changes, Features, Bug Fixes and so on), and the release PR edits it. Releases
 The project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html);
 before 1.0, a minor release may break.
 
+## [0.11.2] - 2026-12-04
+
+### Bug Fixes
+
+- **deps**: Require duckdb 2.0.1
+  - duckdb 2.0.1 fixes 2.0.0's hangs and crashes at interpreter exit, and drops the `nanobind: leaked N instances!` report a process printed at exit (duckdb/duckdb-python#784).
+
+### Miscellaneous
+
+- **deps**: Adopt sdmxlib 0.95
+  - Requires `sdmxlib>=0.95,<0.96`. sdmxlib 0.90 to 0.95 add the migration package, `sl.diff`, `sl.rewrite` and FMR support, none of which sdmxlib-rest calls, and list no breaking change. The store schema stays 2.52, so an edition sealed with sdmxlib 0.89 still opens and a consumer changes nothing beyond the requirement.
+- **deps**: Raise ruff to 0.17.6, upgrade pyrefly to 1.5 (GH-110), and run CI on `astral-sh/setup-uv` v10.4.2
+  - `pyrefly.toml` turns off pyrefly 1.5's two new rules, `explicit-any-use` and `partially-unknown-type`, and states why. `pyarrow-stubs` joins the dev group.
+
+### Refactoring
+
+- Fix the partially-unknown types left in our own code (GH-110)
+  - `MiddlewareSpec.cls` is typed `Callable[..., ASGIApp]`, the middleware factory Starlette's `add_middleware` takes, where it was a bare `type`. A middleware class still passes; the change is to the type only.
+
 ## [0.11.1] - 2026-12-04
 
 ### Bug Fixes
