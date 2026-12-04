@@ -96,6 +96,37 @@ def test_references_children_inlines_the_dsd_the_flow_points_at(client: TestClie
     assert "DSD_POP" in [d["id"] for d in data.get("dataStructures", [])]
 
 
+@pytest.mark.parametrize("references", ["children", "descendants", "all"])
+def test_an_msds_references_inline_its_attributes_concept_scheme_and_codelist(
+    client: TestClient, references: str
+) -> None:
+    """An MSD names its attributes through concepts, which a client can't label without (#107)."""
+    resp = client.get("/structure/metadatastructure/AG/MSD_INFO/1.0", params={"references": references})
+
+    assert resp.status_code == 200
+    data = resp.json()["data"]
+    assert [m["id"] for m in data["metadataStructures"]] == ["MSD_INFO"]
+    assert [c["id"] for c in data.get("conceptSchemes", [])] == ["CS_META"]
+    assert [c["id"] for c in data.get("codelists", [])] == ["CL_SEX"]
+
+
+def test_a_metadataflows_child_is_its_msd_and_its_descendants_reach_the_scheme(client: TestClient) -> None:
+    children = client.get("/structure/metadataflow/AG/MDF_INFO/1.0", params={"references": "children"}).json()
+    descendants = client.get("/structure/metadataflow/AG/MDF_INFO/1.0", params={"references": "descendants"}).json()
+
+    assert [m["id"] for m in children["data"].get("metadataStructures", [])] == ["MSD_INFO"]
+    assert "conceptSchemes" not in children["data"]
+    assert [c["id"] for c in descendants["data"].get("conceptSchemes", [])] == ["CS_META"]
+
+
+def test_a_dsds_children_are_its_codelists_and_concept_scheme(client: TestClient) -> None:
+    resp = client.get("/structure/datastructure/AG/DSD_POP/1.0", params={"references": "children"})
+
+    data = resp.json()["data"]
+    assert sorted(c["id"] for c in data.get("codelists", [])) == ["CL_GEO", "CL_SEX"]
+    assert [c["id"] for c in data.get("conceptSchemes", [])] == ["CS_POP"]
+
+
 def test_detail_and_references_are_independent(client: TestClient) -> None:
     """The queried artefact is stubbed while its references still resolve.
 

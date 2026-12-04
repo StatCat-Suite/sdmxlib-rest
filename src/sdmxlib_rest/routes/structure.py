@@ -282,7 +282,9 @@ _DETAIL_EXAMPLES: dict[str, Example] = {
 # all) AND any specific artefact-type token (e.g. `contentconstraint`,
 # `dataflow`, `codelist`, …) to filter the walk to that type. .Stat
 # Explorer probes a lot of these — accept any string and dispatch:
-#   children                   implemented (Dataflow → DSD)
+#   children                   Dataflow → DSD (+ its codelists and concept schemes);
+#                                DSD / MSD → their codelists and concept schemes;
+#                                Metadataflow → its MSD (#107)
 #   descendants / all          DSD + every codelist, concept scheme and
 #                                hierarchy the DSD references; in full for
 #                                detail=full, as stubs otherwise (GH-32)
@@ -880,8 +882,11 @@ def _resolve_children(artefact: object, registry: sl.EditionRegistry, shape: _Sh
     request. Keeping strict semantics meant the DLM "related structures"
     listing came back empty.
 
-    Other artefact classes have no canonical "child" reference in this
-    edition (a Codelist references nothing outbound), so they return [].
+    A DataStructure's children are the codelists and concept schemes its
+    components reference; a MetadataStructure's, the concept schemes and
+    codelists of its metadata attributes; a Metadataflow's, its MSD (#107).
+    Other artefact classes have no outbound reference in this edition (a
+    Codelist references nothing), so they return [].
     """
     if isinstance(artefact, sl.Dataflow) and artefact.structure is not None:
         refs: list[object] = []
@@ -892,7 +897,49 @@ def _resolve_children(artefact: object, registry: sl.EditionRegistry, shape: _Sh
         if isinstance(dsd, sl.DataStructure):
             refs.extend(_walk_dsd_outbound_refs(dsd, registry, shape))
         return refs
+    if isinstance(artefact, sl.DataStructure):
+        return _walk_dsd_outbound_refs(artefact, registry, shape)
+    if isinstance(artefact, sl.MetadataStructure):
+        return _walk_msd_outbound_refs(artefact, registry, shape)
+    if isinstance(artefact, sl.Metadataflow):
+        msd = _msd_of(artefact, registry)
+        return [shape(msd)] if msd is not None else []
     return []
+
+
+def _msd_of(flow: sl.Metadataflow, registry: sl.EditionRegistry) -> sl.MetadataStructure | None:
+    """The MetadataStructure a Metadataflow is built on, or None when it doesn't resolve."""
+    structure = getattr(flow, "structure", None)
+    urn = getattr(structure, "urn", None)
+    msd = _materialised(registry.get(urn)) if urn is not None else None
+    return msd if isinstance(msd, sl.MetadataStructure) else None
+
+
+def _materialised(artefact: object) -> object:
+    materialize = getattr(artefact, "materialize", None)
+    return materialize() if callable(materialize) else artefact
+
+
+def _walk_msd_outbound_refs(msd: object, registry: sl.EditionRegistry, shape: _Shape) -> list[object]:
+    """ConceptSchemes and codelists referenced by an MSD's metadata attributes, nested ones included, shaped."""
+    msd = _materialised(msd)
+    refs: list[object] = []
+    seen: set[str] = set()
+    pending = list(getattr(msd, "attributes", None) or [])
+    while pending:
+        attribute = pending.pop(0)
+        concept_urn = getattr(getattr(attribute, "concept", None), "urn", None)
+        if concept_urn is not None:
+            scheme_urn = sl.ConceptScheme.urn_for(
+                agency=concept_urn.agency, id=concept_urn.id, version=concept_urn.version
+            )
+            _append_by_urn(scheme_urn, registry, refs, seen, shape)
+        # A coded attribute's representation is a Ref to its codelist; a Facet has no URN.
+        representation_urn = getattr(getattr(attribute, "representation", None), "urn", None)
+        if representation_urn is not None:
+            _append_by_urn(representation_urn, registry, refs, seen, shape)
+        pending.extend(getattr(attribute, "children", None) or [])
+    return refs
 
 
 def _resolve_parents_and_siblings(artefact: object, registry: sl.EditionRegistry, shape: _Shape) -> list[object]:
@@ -943,12 +990,21 @@ def _walk_descendants(
     - Dataflow → DataStructure → every codelist + concept scheme referenced
       by its dimensions and attributes.
     - DataStructure → same outbound walk (codelists + concept schemes).
+    - MetadataStructure → the concept schemes and codelists of its metadata
+      attributes; Metadataflow → its MSD, then the same (#107).
     - Other artefact classes have no outgoing references to walk.
 
     A stub is built from the lazy wrapper, so heavy item trees (very large
     geography codelists, etc.) are read only when ``detail=full`` asks for them.
     """
     refs: list[object] = []
+    if isinstance(artefact, sl.MetadataStructure):
+        return _walk_msd_outbound_refs(artefact, registry, shape)
+    if isinstance(artefact, sl.Metadataflow):
+        msd = _msd_of(artefact, registry)
+        if msd is None:
+            return refs
+        return [shape(msd), *_walk_msd_outbound_refs(msd, registry, shape)]
     dsd = _resolve_dsd_for_ref_walk(artefact, registry, refs, shape)
     if dsd is not None:
         refs.extend(_walk_dsd_outbound_refs(dsd, registry, shape))

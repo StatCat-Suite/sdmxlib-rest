@@ -249,7 +249,39 @@ def _metadata(registry: sl.LocalRegistry) -> None:
     artefacts — ``/metadata`` resolves a MetadataSet by URN and never consults
     the DSD or the dataflow.
     """
-    registry.add(sl.MetadataStructure(id="MSD_INFO", maintainer=AGENCY, version="1.0", name=istr("Info MSD")))
+    # The attributes take their names from a scheme of their own, and one is
+    # coded, so `references=children` on the MSD has a scheme and a codelist to
+    # inline (#107).
+    registry.add(
+        sl.ConceptScheme(
+            id="CS_META",
+            maintainer=AGENCY,
+            version="1.0",
+            name=istr("Metadata concepts"),
+            concepts=sl.ItemList(
+                [sl.Concept(id="OVERVIEW", name=istr("Overview")), sl.Concept(id="SEX_NOTE", name=istr("Sex note"))]
+            ),
+        )
+    )
+    meta_concept = functools.partial(sl.Concept.urn_for, agency="AG", scheme="CS_META", version="1.0")
+    registry.add(
+        sl.MetadataStructure(
+            id="MSD_INFO",
+            maintainer=AGENCY,
+            version="1.0",
+            name=istr("Info MSD"),
+            attributes=sl.ItemList(
+                [
+                    sl.MetadataAttribute(id="OVERVIEW", concept=registry.ref(meta_concept(id="OVERVIEW"))),
+                    sl.MetadataAttribute(
+                        id="SEX_NOTE",
+                        concept=registry.ref(meta_concept(id="SEX_NOTE")),
+                        representation=registry.ref(sl.Codelist.urn_for(agency="AG", id="CL_SEX", version="1.0")),
+                    ),
+                ]
+            ),
+        )
+    )
     msd_ref = registry.ref(sl.MetadataStructure.urn_for(agency="AG", id="MSD_INFO", version="1.0"))
     registry.add(
         sl.Metadataflow(
@@ -258,6 +290,8 @@ def _metadata(registry: sl.LocalRegistry) -> None:
             version="1.0",
             name=istr("Info metadataflow"),
             structure=msd_ref,
+            # Every wire format needs at least one target on a Metadataflow.
+            targets=(str(sl.Dataflow.urn_for(agency="AG", id="DF_POP", version="1.0")),),
         )
     )
     registry.add(
