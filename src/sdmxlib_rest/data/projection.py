@@ -158,7 +158,7 @@ def materialise_dsd_for_flow(
     if dsd_raw is None:
         return None
     materialize = getattr(dsd_raw, "materialize", None)
-    dsd = materialize() if callable(materialize) else dsd_raw
+    dsd: object = materialize() if callable(materialize) else dsd_raw
     return dsd if isinstance(dsd, sl.DataStructure) else None
 
 

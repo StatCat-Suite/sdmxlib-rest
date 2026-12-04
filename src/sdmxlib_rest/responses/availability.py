@@ -247,7 +247,7 @@ def _resolve_acreferences(
         return out
     dsd_raw = registry.get(dataflow_raw.structure.urn)
     materialize = getattr(dsd_raw, "materialize", None) if dsd_raw is not None else None
-    dsd = materialize() if callable(materialize) else dsd_raw
+    dsd: object = materialize() if callable(materialize) else dsd_raw
 
     if "dataflow" in requested:
         out["dataflows"].append(_stub_of(dataflow_raw))
