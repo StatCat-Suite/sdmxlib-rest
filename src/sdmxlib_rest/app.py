@@ -30,6 +30,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import HTMLResponse, JSONResponse
 from loguru import logger
 from sdmxlib.model.errors import ValidationError
+from starlette.types import ASGIApp
 
 from sdmxlib_rest.middleware.compression import SelectiveGZipMiddleware, install_isal_zip_backend
 from sdmxlib_rest.middleware.etag import ConditionalGetMiddleware
@@ -107,9 +108,13 @@ class Mount:
 
 @frozen
 class MiddlewareSpec:
-    """A middleware class plus its keyword arguments, applied at the outer slot."""
+    """A middleware class plus its keyword arguments, applied at the outer slot.
 
-    cls: type
+    ``cls`` is called with the inner ASGI app and ``options``, as Starlette
+    calls a middleware class, and returns the wrapping app.
+    """
+
+    cls: Callable[..., ASGIApp]
     options: Mapping[str, Any] = field(factory=dict)
 
 

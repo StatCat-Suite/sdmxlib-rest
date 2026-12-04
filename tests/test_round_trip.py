@@ -26,7 +26,7 @@ a malformed item URN that JSON readers accept and the 2.1 reader rejects.
 from __future__ import annotations
 
 import datetime as dt
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING
 
 import attrs
 import pytest
@@ -149,15 +149,16 @@ def rich_client(rich_world: cf.World) -> Iterator[TestClient]:
         yield client
 
 
-def _lost_fields(sent: Any, source: Any, *, stub: bool, skip: frozenset[str]) -> dict[str, tuple[object, object]]:
+def _lost_fields(
+    sent: sl.Codelist, source: sl.Codelist, *, stub: bool, skip: frozenset[str]
+) -> dict[str, tuple[object, object]]:
     """Fields where what came back differs from the source."""
     lost: dict[str, tuple[object, object]] = {}
-    for field in attrs.fields(type(source)):
+    for field in attrs.fields(sl.Codelist):
         if not field.init or field.name in skip:
             continue
         expected = getattr(source, field.name)
         if field.name == ITEMS and stub:
-            expected = type(expected)() if not isinstance(expected, list) else []
             if len(getattr(sent, ITEMS)) != 0:
                 lost[ITEMS] = (getattr(sent, ITEMS), "no items, because a stub")
             continue
@@ -187,6 +188,7 @@ def test_every_codelist_field_survives_the_round_trip(
     for sent in message.codelists:
         urn = sl.Codelist.urn_for(agency=sent.agency_id, id=sent.id, version=sent.version)
         source = rich_world.registry.get(urn, eager=True)
+        assert source is not None, f"the response names {urn}, which the registry does not hold"
         if diff := _lost_fields(sent, source, stub=stub, skip=unrepresentable):
             lost[sent.id] = diff
         # Keep each exclusion able to fail: the field must really be lost here.
