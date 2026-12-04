@@ -127,7 +127,12 @@ testpaths = ["tests"]
 strict = true
 # A warning that cannot fail is a warning nobody reads. Keep this list empty;
 # an ignore list is where it decays.
-filterwarnings = ["error"]
+filterwarnings = [
+  "error",
+  # fastapi's telemetry imports opentelemetry._logs, deprecated in opentelemetry 1.46;
+  # not ours to fix, and it aborts collection under "error".
+  "ignore:The opentelemetry._logs module is deprecated:DeprecationWarning",
+]
 # pytest-asyncio warns at configure time while this is unset, and from pytest
 # 9.2 that warning runs under `filterwarnings` and aborts the session.
 asyncio_default_fixture_loop_scope = "function"
