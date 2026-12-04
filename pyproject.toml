@@ -65,8 +65,9 @@ dependencies = [
     # and DuckDB 1.5 cannot open them. Within a major, a DuckDB upgrade is a
     # performance decision, not a correctness risk: sdmxlib's runtime
     # scan-integrity guard refuses a store whose scans lose rows whatever
-    # version is installed (their #400).
-    "duckdb>=2.0",
+    # version is installed (their #400). 2.0.1 fixes 2.0.0's hangs and crashes
+    # at interpreter exit and its `nanobind: leaked` report after a test run.
+    "duckdb>=2.0.1",
     "polars>=2.0",
     "pyarrow>=26",
     # 3.11.1: the first with CPython 3.14 wheels; 3.11.0 builds only on nightly Rust.
