@@ -8,6 +8,20 @@ Changes, Features, Bug Fixes and so on), and the release PR edits it. Releases
 The project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html);
 before 1.0, a minor release may break.
 
+## [0.11.1] - 2026-12-04
+
+### Bug Fixes
+
+- **structure**: `references=children` / `descendants` / `all` walk a MetadataStructure, a Metadataflow and a DSD (GH-107)
+  - A MetadataStructure's references are the concept schemes of its metadata attributes, nested ones included, and the codelists of coded attributes. Before, the MSD came back alone, so a client could not label its attributes: the .Stat Data Explorer's Information panel showed every section with a blank heading.
+  - A Metadataflow's child is its MSD; `descendants` / `all` add the MSD's concept schemes and codelists.
+  - A DSD's `children` are its codelists and concept schemes, as `descendants` already gave. Before, they were empty.
+  - `detail` shapes these as it shapes every other reference: in full for `detail=full`, as stubs otherwise.
+
+### Testing
+
+- Ignore the `opentelemetry._logs` DeprecationWarning that fastapi's import raises under opentelemetry 1.46, which aborted collection under `filterwarnings = error`.
+
 ## [0.11.0] - 2026-11-18
 
 ### Breaking Changes
