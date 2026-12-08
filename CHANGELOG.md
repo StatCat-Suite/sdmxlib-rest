@@ -8,6 +8,19 @@ Changes, Features, Bug Fixes and so on), and the release PR edits it. Releases
 The project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html);
 before 1.0, a minor release may break.
 
+## [0.12.0] - 2026-12-08
+
+### Breaking Changes
+
+- **deps**: Adopt sdmxlib 0.96 (store schema 2.54)
+  - Requires `sdmxlib>=0.96,<0.97`. sdmxlib 0.96 moves the store schema from 2.52 to 2.54, adding MetadataConstraint and ReportingTaxonomy tables, and opens 2.54 only.
+  - Seal every edition again with sdmxlib 0.96 before upgrading. `LocalRegistry.edition` raises `StoreSchemaError` for an edition sealed at 2.52 by sdmxlib 0.95 or earlier.
+  - A code with no name in the requested language takes its label from another language its name holds, where it took its id. The SDMX-CSV `<dim>_label` columns change for such codes.
+
+### Testing
+
+- Write Inventory leaves at the store schema sdmxlib opens
+
 ## [0.11.2] - 2026-12-04
 
 ### Bug Fixes
