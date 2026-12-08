@@ -47,9 +47,12 @@ dependencies = [
     # `/availability` builds its range with 0.89's `sl.period_range` so live
     # and baked constraints agree (GH-102). 0.90 to 0.95 add the migration
     # package, `sl.diff`, `sl.rewrite` and FMR support, keep store schema 2.52 and
-    # list no breaking change, so `src` needs no change.
+    # list no breaking change, so `src` needs no change. 0.96 moves the store
+    # schema to 2.54 and refuses a 2.52 edition, so every edition is sealed again;
+    # of its breaking changes only the label fallback reaches `src`, in the
+    # SDMX-CSV `<dim>_label` columns `label_maps_for_dims` fills.
     # Capped at the next minor while sdmxlib is pre-1.0, where a minor may break.
-    "sdmxlib>=0.95,<0.96",
+    "sdmxlib>=0.96,<0.97",
     "attrs>=24",
     # 0.133 is the first FastAPI that lets Starlette past 1.0.
     "fastapi>=0.133",

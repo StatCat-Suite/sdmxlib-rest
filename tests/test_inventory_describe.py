@@ -34,13 +34,13 @@ from sdmxlib.inventory import (
     root_path,
     sha256_hex,
 )
+from sdmxlib.storage.schema import SCHEMA_VERSION
 
 pytestmark = pytest.mark.unit
 
 _NOW = datetime(2026, 11, 2, 12, 0, tzinfo=UTC)
 _PRODUCT = "14100287"
 _EDITION = "01a18e00-0000-7000-8000-000000000100"
-_SCHEMA_VERSION = "2.52"
 _EXTENSIONS = {"statcat": {"title": "Census catalog"}}
 
 
@@ -64,7 +64,7 @@ def _next(
         edition_id=_EDITION,
         previous=None,
         manifest_sha256="0" * 64,
-        schema_version=_SCHEMA_VERSION,
+        schema_version=SCHEMA_VERSION,
         embargo=False,
         now=_NOW,
     )
@@ -89,7 +89,7 @@ def test_live_inventory_reads_a_describe_root_without_skipping_it(tmp_path: Path
     sealed = _next(tmp_path, None, "seal")
     described = _next(tmp_path, sealed, "describe", extensions=_EXTENSIONS)
 
-    live = LiveInventory(local_fetch(tmp_path), schema_version=_SCHEMA_VERSION).refresh()
+    live = LiveInventory(local_fetch(tmp_path), schema_version=SCHEMA_VERSION).refresh()
 
     assert (described.seq, described.event.kind) == (2, "describe")
     assert (live.seq, live.skipped) == (2, [])
@@ -107,7 +107,7 @@ def test_live_inventory_reads_a_root_whose_kind_sdmxlib_does_not_define(tmp_path
     raw["event"]["kind"] = "reindex"
     _write_root(tmp_path, second, json.dumps(raw, indent=2).encode() + b"\n")
 
-    live = LiveInventory(local_fetch(tmp_path), schema_version=_SCHEMA_VERSION).refresh()
+    live = LiveInventory(local_fetch(tmp_path), schema_version=SCHEMA_VERSION).refresh()
 
     assert (live.seq, live.skipped) == (2, [])
     assert live.head(_PRODUCT).edition_id == _EDITION

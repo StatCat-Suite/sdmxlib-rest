@@ -43,7 +43,10 @@ passes the live edition's directory to `LocalRegistry.edition`, with the live
 entry's `manifest_sha256` (`LocalRegistry.edition(path,
 manifest_sha256=live.manifest_sha256)`), so that a directory holding another
 manifest than the one the Inventory records raises `ManifestError`.
-sdmxlib-rest requires sdmxlib 0.95 or later. sdmxlib 0.85 and later fall back
+sdmxlib-rest requires sdmxlib 0.96 or later, which reads store schema 2.54
+only. Seal every edition again with sdmxlib 0.96 before upgrading:
+`LocalRegistry.edition` raises `StoreSchemaError` for an edition sealed at
+2.52 by sdmxlib 0.95 or earlier. sdmxlib 0.85 and later fall back
 to `catalog.json` and `inventory/HISTORY` when `CURRENT` is missing, malformed
 or names a root that fails to verify. sdmxlib 0.82 and later read a
 root of any event kind within format 1.x, including `kind: describe` and kinds
