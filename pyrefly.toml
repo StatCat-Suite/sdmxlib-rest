@@ -97,7 +97,5 @@ unused-type-ignore = true
 #   first argument against a concrete attrs class and has no spelling for "some
 #   attrs instance", which is all the `object`-typed artefact helpers can
 #   promise. Funnelled through one helper so it costs one suppression.
-# - Starlette declares `Response.media_type = None` unannotated (`splice.py`,
-#   `responses/empty.py`).
 # - `tests/test_cache_control_header.py` passes `None` for the registry and
 #   connection the middleware under test never reads.

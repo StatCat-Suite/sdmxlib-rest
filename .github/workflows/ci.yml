@@ -64,9 +64,4 @@ jobs:
           enable-cache: true
           cache-dependency-glob: pyproject.toml
       - run: uv sync --group dev --resolution lowest-direct
-      # Starlette's TestClient uses an anyio alias anyio now deprecates, up to
-      # Starlette 1.6; the floor is 1.5. Ignored here only, by its message, so
-      # `filterwarnings = ["error"]` stays empty for the normal run.
-      - run: >-
-          uv run --no-sync pytest -m unit
-          -W "ignore:The anyio.abc.BlockingPortal alias is deprecated:DeprecationWarning"
+      - run: uv run --no-sync pytest -m unit

@@ -50,9 +50,13 @@ dependencies = [
     # list no breaking change, so `src` needs no change. 0.96 moves the store
     # schema to 2.54 and refuses a 2.52 edition, so every edition is sealed again;
     # of its breaking changes only the label fallback reaches `src`, in the
-    # SDMX-CSV `<dim>_label` columns `label_maps_for_dims` fills.
+    # SDMX-CSV `<dim>_label` columns `label_maps_for_dims` fills. 0.100 moves the
+    # store schema to 2.55, so every edition is sealed again, and renames a
+    # component's own representation to `local_representation`; `.representation`
+    # falls back to the concept's core representation, which the MSD reference
+    # walk reads (GH-116). 0.100.1 records fingerprints at canonical form 2.
     # Capped at the next minor while sdmxlib is pre-1.0, where a minor may break.
-    "sdmxlib>=0.96,<0.97",
+    "sdmxlib>=0.100.1,<0.101",
     "attrs>=24",
     # 0.133 is the first FastAPI that lets Starlette past 1.0.
     "fastapi>=0.133",
@@ -60,8 +64,10 @@ dependencies = [
     # 1.4 introduced; older responders write through a stdlib `gzip_file` and
     # never read it, so isa-l was silently skipped (GH-1). And 1.4 itself
     # requires `thread_minimum_size`, which 1.5 defaults: on 1.4 every
-    # compressed response raises TypeError. Measured at the floors.
-    "starlette>=1.5",
+    # compressed response raises TypeError. Measured at the floors. 1.11
+    # annotates `Response.media_type` as `str | None`, so `splice.py` and
+    # `responses/empty.py` read it without a pyrefly suppression.
+    "starlette>=1.11",
     # These floors are sdmxlib 0.70's own, restated: nothing can resolve below
     # them, and nothing is tested below them, so they say what we support rather
     # than lean on inherited luck. Stores sdmxlib 0.70 writes need DuckDB 2,

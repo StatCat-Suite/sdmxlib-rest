@@ -34,7 +34,10 @@ helpers.
   `parentsandsiblings`) and `_resolve_dataflows_referencing_scheme`
   (`dataflow` on a `CategoryScheme`). Any other token adds nothing.
   `_walk_dsd_outbound_refs` collects a DSD's codelists, concept schemes,
-  hierarchy associations and their hierarchies. For a Dataflow,
+  hierarchy associations and their hierarchies. `_walk_msd_outbound_refs`
+  collects an MSD's concept schemes and the codelist each metadata attribute's
+  `representation` names: the attribute's own, else its concept's core
+  representation (GH-116). For a Dataflow,
   `_walk_descendants` also calls `_walk_dataflow_categorisations`, which adds
   every Categorisation whose source is the flow and, once each, the
   CategoryScheme its target category belongs to.
