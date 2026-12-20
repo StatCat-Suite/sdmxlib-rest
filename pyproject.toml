@@ -173,7 +173,7 @@ dev = [
     # a rule, and without a cap it lands in CI unannounced — 1.4 did exactly
     # that with `unknown-attribute-access`, 1.5 with `explicit-any-use` and
     # `partially-unknown-type` (GH-110). Raise it deliberately, on its own.
-    "pyrefly>=1.5.2,<1.6",
+    "pyrefly>=1.5.3,<1.6",
     # pyarrow ships no types for its compiled `pyarrow.lib`, so without these
     # pyrefly reads `pa.RecordBatch` as unknown (GH-110). Types only; the
     # stubs trail pyarrow's major, and nothing imports them at run time.
