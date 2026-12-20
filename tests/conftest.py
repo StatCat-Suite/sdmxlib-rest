@@ -171,8 +171,8 @@ def _structure(registry: sl.LocalRegistry) -> None:
             name=istr("Population structure"),
             dimensions=sl.ItemList(
                 [
-                    sl.Dimension(id="REF_AREA", representation=geo, concept=_concept(registry, "REF_AREA")),
-                    sl.Dimension(id="SEX", representation=sex, concept=_concept(registry, "SEX")),
+                    sl.Dimension(id="REF_AREA", local_representation=geo, concept=_concept(registry, "REF_AREA")),
+                    sl.Dimension(id="SEX", local_representation=sex, concept=_concept(registry, "SEX")),
                 ]
             ),
             time_dimension=sl.TimeDimension(id="TIME_PERIOD", concept=_concept(registry, "TIME_PERIOD")),
@@ -276,7 +276,7 @@ def _metadata(registry: sl.LocalRegistry) -> None:
                     sl.MetadataAttribute(
                         id="SEX_NOTE",
                         concept=registry.ref(meta_concept(id="SEX_NOTE")),
-                        representation=registry.ref(sl.Codelist.urn_for(agency="AG", id="CL_SEX", version="1.0")),
+                        local_representation=registry.ref(sl.Codelist.urn_for(agency="AG", id="CL_SEX", version="1.0")),
                     ),
                 ]
             ),

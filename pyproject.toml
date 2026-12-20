@@ -50,9 +50,13 @@ dependencies = [
     # list no breaking change, so `src` needs no change. 0.96 moves the store
     # schema to 2.54 and refuses a 2.52 edition, so every edition is sealed again;
     # of its breaking changes only the label fallback reaches `src`, in the
-    # SDMX-CSV `<dim>_label` columns `label_maps_for_dims` fills.
+    # SDMX-CSV `<dim>_label` columns `label_maps_for_dims` fills. 0.100 moves the
+    # store schema to 2.55, so every edition is sealed again, and renames a
+    # component's own representation to `local_representation`; `.representation`
+    # falls back to the concept's core representation, which the MSD reference
+    # walk reads (GH-116). 0.100.1 records fingerprints at canonical form 2.
     # Capped at the next minor while sdmxlib is pre-1.0, where a minor may break.
-    "sdmxlib>=0.96,<0.97",
+    "sdmxlib>=0.100.1,<0.101",
     "attrs>=24",
     # 0.133 is the first FastAPI that lets Starlette past 1.0.
     "fastapi>=0.133",

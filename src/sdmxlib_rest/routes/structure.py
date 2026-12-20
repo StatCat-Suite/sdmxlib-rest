@@ -935,7 +935,9 @@ def _walk_msd_outbound_refs(msd: object, registry: sl.EditionRegistry, shape: _S
                 agency=concept_urn.agency, id=concept_urn.id, version=concept_urn.version
             )
             _append_by_urn(scheme_urn, registry, refs, seen, shape)
-        # A coded attribute's representation is a Ref to its codelist; a Facet has no URN.
+        # `representation` is the attribute's own, else its concept's core one, as
+        # `DataStructure.all_codelists` reads it for a DSD: a client needs the
+        # codelist either way to label the values. A Facet has no URN.
         representation_urn = getattr(getattr(attribute, "representation", None), "urn", None)
         if representation_urn is not None:
             _append_by_urn(representation_urn, registry, refs, seen, shape)
