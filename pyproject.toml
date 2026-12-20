@@ -64,8 +64,10 @@ dependencies = [
     # 1.4 introduced; older responders write through a stdlib `gzip_file` and
     # never read it, so isa-l was silently skipped (GH-1). And 1.4 itself
     # requires `thread_minimum_size`, which 1.5 defaults: on 1.4 every
-    # compressed response raises TypeError. Measured at the floors.
-    "starlette>=1.5",
+    # compressed response raises TypeError. Measured at the floors. 1.11
+    # annotates `Response.media_type` as `str | None`, so `splice.py` and
+    # `responses/empty.py` read it without a pyrefly suppression.
+    "starlette>=1.11",
     # These floors are sdmxlib 0.70's own, restated: nothing can resolve below
     # them, and nothing is tested below them, so they say what we support rather
     # than lean on inherited luck. Stores sdmxlib 0.70 writes need DuckDB 2,
