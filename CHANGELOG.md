@@ -8,6 +8,21 @@ Changes, Features, Bug Fixes and so on), and the release PR edits it. Releases
 The project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html);
 before 1.0, a minor release may break.
 
+## [0.13.0] - 2026-12-20
+
+### Breaking Changes
+
+- **deps**: Adopt sdmxlib 0.100.1 (store schema 2.55)
+- **structure**: `references=` on a metadata structure now includes the codelist a metadata attribute takes from its concept's core representation (GH-116)
+
+### Bug Fixes
+
+- **deps**: Require starlette 1.11
+
+### Miscellaneous
+
+- Drop the media_type suppressions Starlette 1.11 made dead
+
 ## [0.12.0] - 2026-12-08
 
 ### Breaking Changes
