@@ -147,18 +147,21 @@ ci: check test docs-build
 
 # ── Docs ──────────────────────────────────────────────────────────────────────
 
+# Zensical builds the site from mkdocs.yml.
+#
 # Serve the docs site locally with live reload
 [group('docs')]
 docs:
-    uv run mkdocs serve
+    uv run zensical serve
 
-# --strict fails on a broken link, a link to a missing heading, or a page
-# missing from the nav. It fetches sdmxlib's objects.inv, so it needs network.
+# --strict turns every warning into a failure, including a broken link or a
+# link to a missing heading. It fetches sdmxlib's objects.inv, so it needs
+# network.
 #
 # Build the docs site into site/
 [group('docs')]
 docs-build:
-    uv run mkdocs build --strict
+    uv run zensical build --strict
 
 # ── Release ───────────────────────────────────────────────────────────────────
 # The library versions independently of any consumer: a consumer pins a range

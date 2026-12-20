@@ -182,8 +182,12 @@ dev = [
     # `tools/check_docstrings.py`). Capped for the same reason as the checkers
     # above. 0.12 is the bound sdmxlib and statcatlib use.
     "pydoclint>=0.12.0,<0.13",
-    # The docs site (`just docs-build`). 9.8.3 is the latest release on
-    # 2026-12-20; `mkdocs build --strict` passes on it.
-    "mkdocs-material>=9.8.3",
-    "mkdocstrings[python]>=1.0.3",
+    # The docs site (`just docs-build`). Zensical builds it from mkdocs.yml;
+    # Material for MkDocs reaches end of life on 2027-05-05 (the suite plan is
+    # StatCat-Suite/statcat-suite.github.io#39). 0.1.7 is the release the
+    # site was checked on; a 0.x minor may break, so the cap is the next one.
+    "zensical>=0.1.7,<0.2",
+    # 1.0.6 and older fail on pymdown-extensions 14 (`Highlight.__init__()`
+    # wants `md`) under MkDocs and Zensical alike; 1.0.7 builds at the floors.
+    "mkdocstrings[python]>=1.0.7",
 ]
