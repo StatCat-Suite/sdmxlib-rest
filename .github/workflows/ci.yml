@@ -53,7 +53,9 @@ jobs:
   # Every direct dependency at its declared floor. Without this a floor is only
   # declared, never tested: `starlette>=0.40` let in releases where isa-l was
   # silently skipped (GH-1), and 1.4 turned out to fail every compressed
-  # response, which only running here showed.
+  # response, which only running here showed. The job also builds the docs
+  # site at the floors: `mkdocstrings[python]>=1.0.3` passed the unit suite but
+  # failed every docs build with a `Highlight.__init__()` TypeError (GH-121).
   test-floors:
     runs-on: ubuntu-latest
     steps:
@@ -65,3 +67,6 @@ jobs:
           cache-dependency-glob: pyproject.toml
       - run: uv sync --group dev --resolution lowest-direct
       - run: uv run --no-sync pytest -m unit
+      # The command `just docs-build` runs, with --no-sync added: a plain
+      # `uv run` re-syncs to the locked versions and would build above the floors.
+      - run: uv run --no-sync zensical build --strict
