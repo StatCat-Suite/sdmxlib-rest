@@ -63,8 +63,14 @@ dependencies = [
     # canonical form 2 and the manifest and Inventory formats, so an edition
     # sealed with 0.100.1 opens unchanged; this range lets sdmxlib-rest install
     # beside sdmxlib 0.105 (GH-124).
+    # 0.106 has one breaking change, in `sdmxlib.migration`: a plan for
+    # `Target.fmr` and `Applied.expected_for` count an agency as declared only
+    # when `held=` says so, and `FMR_ROOT_AGENCIES` is gone (sdmxlib GH-710).
+    # `src` calls none of it. 0.106 keeps store schema 2.55, canonical form 2 and
+    # the manifest and Inventory formats; this range lets sdmxlib-rest install
+    # beside sdmxlib 0.106 (GH-127).
     # Capped at the next minor while sdmxlib is pre-1.0, where a minor may break.
-    "sdmxlib>=0.105.0,<0.106",
+    "sdmxlib>=0.106.0,<0.107",
     "attrs>=24",
     # 0.133 is the first FastAPI that lets Starlette past 1.0.
     "fastapi>=0.133",
