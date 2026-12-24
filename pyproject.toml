@@ -55,8 +55,16 @@ dependencies = [
     # component's own representation to `local_representation`; `.representation`
     # falls back to the concept's core representation, which the MSD reference
     # walk reads (GH-116). 0.100.1 records fingerprints at canonical form 2.
+    # 0.101 adds agencies to a held agency scheme under append and
+    # `Applied.expected_for`. 0.102, 0.103 and 0.104 break `sdmxlib.migration`
+    # (`Applied`, the FMR predictions) and `FmrRegistry.submit`; 0.104.1 and
+    # 0.105.0 fix the migration predictions and let `plan` take what the registry
+    # holds. `src` calls none of these. 0.101 to 0.105 keep store schema 2.55,
+    # canonical form 2 and the manifest and Inventory formats, so an edition
+    # sealed with 0.100.1 opens unchanged; this range lets sdmxlib-rest install
+    # beside sdmxlib 0.105 (GH-124).
     # Capped at the next minor while sdmxlib is pre-1.0, where a minor may break.
-    "sdmxlib>=0.100.1,<0.101",
+    "sdmxlib>=0.105.0,<0.106",
     "attrs>=24",
     # 0.133 is the first FastAPI that lets Starlette past 1.0.
     "fastapi>=0.133",
