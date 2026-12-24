@@ -43,10 +43,13 @@ passes the live edition's directory to `LocalRegistry.edition`, with the live
 entry's `manifest_sha256` (`LocalRegistry.edition(path,
 manifest_sha256=live.manifest_sha256)`), so that a directory holding another
 manifest than the one the Inventory records raises `ManifestError`.
-sdmxlib-rest requires sdmxlib 0.100.1 or later, which reads store schema
-2.55 only. Seal every edition again with sdmxlib 0.100.1 before pods upgrade:
+sdmxlib-rest requires sdmxlib 0.105.0 or later, below 0.106, which reads store
+schema 2.55 only. An edition sealed with sdmxlib 0.100.1 or later opens
+unchanged: sdmxlib 0.101 to 0.105 keep the store schema, the manifest format
+and the Inventory format. Seal an older edition again with sdmxlib 0.100.1 or
+later before pods upgrade:
 `LocalRegistry.edition` raises `StoreSchemaError` for an edition sealed at
-2.54 or earlier by sdmxlib 0.99 or earlier. sdmxlib 0.100.1 records
+2.54 or earlier by sdmxlib 0.99 or earlier. sdmxlib 0.100.1 and later record
 fingerprints at canonical form 2, so compare a republish with
 `check_edition(expect=)` only against an edition sealed at form 2.
 sdmxlib 0.85 and later fall back to `catalog.json` and `inventory/HISTORY` when `CURRENT` is missing, malformed
