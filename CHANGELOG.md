@@ -8,6 +8,15 @@ Changes, Features, Bug Fixes and so on), and the release PR edits it. Releases
 The project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html);
 before 1.0, a minor release may break.
 
+## [0.17.0] - 2026-12-29
+
+### Breaking Changes
+
+- **deps**: Adopt sdmxlib 0.108.0 (GH-134)
+  - Requires `sdmxlib>=0.108.0,<0.109`. Upgrade sdmxlib to 0.108.x in the same environment; sdmxlib 0.107.x, which 0.16.0 allowed, no longer satisfies the requirement.
+  - sdmxlib 0.108 keeps store schema 2.55, canonical form 2, the manifest format and the Inventory format. An edition sealed with sdmxlib 0.100.1 or later opens unchanged.
+  - sdmxlib 0.108 has no breaking change. It changes `FmrRegistry.submit` and `sdmxlib.migration`, which sdmxlib-rest does not call; a consumer that calls them follows sdmxlib's changelog.
+
 ## [0.16.0] - 2026-12-29
 
 ### Breaking Changes
