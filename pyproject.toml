@@ -77,8 +77,16 @@ dependencies = [
     # calls none of it. 0.107 keeps store schema 2.55, canonical form 2 and the
     # manifest and Inventory formats; this range lets sdmxlib-rest install
     # beside sdmxlib 0.107 (GH-130).
+    # 0.108 has no breaking change. `FmrRegistry.submit` sends under `replace` a
+    # stable version of an artefact that an `append` of the same load added at
+    # a stable version, and `Applied.expected_for` predicts the same (sdmxlib
+    # GH-720). A plan in `sdmxlib.migration` reads a held version with the
+    # message's content as the message's own (sdmxlib GH-719). `src` calls
+    # neither. 0.108 keeps store schema 2.55, canonical form 2 and the manifest
+    # and Inventory formats; this range lets sdmxlib-rest install beside
+    # sdmxlib 0.108 (GH-134).
     # Capped at the next minor while sdmxlib is pre-1.0, where a minor may break.
-    "sdmxlib>=0.107.0,<0.108",
+    "sdmxlib>=0.108.0,<0.109",
     "attrs>=24",
     # 0.133 is the first FastAPI that lets Starlette past 1.0.
     "fastapi>=0.133",
