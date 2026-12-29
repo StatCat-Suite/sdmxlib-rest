@@ -13,10 +13,12 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
+import fastapi
 import pytest
 from fastapi import FastAPI
 from fastapi.responses import PlainTextResponse
 from fastapi.testclient import TestClient
+from packaging.version import Version
 
 from sdmxlib_rest.middleware.head_method import HeadMethodMiddleware
 
@@ -24,6 +26,9 @@ if TYPE_CHECKING:
     from collections.abc import Iterator
 
 pytestmark = pytest.mark.unit
+
+#: The first FastAPI whose bare app answers HEAD on a GET-only route itself.
+_FASTAPI_SERVES_HEAD = Version("0.170.0")
 
 
 def _make_app_with_head_support() -> FastAPI:
@@ -41,7 +46,11 @@ def _make_app_with_head_support() -> FastAPI:
 
 
 def test_head_returns_200_and_headers_but_no_body() -> None:
-    """Without the middleware Starlette would 405 HEAD. With it, HEAD == GET-headers, empty body."""
+    """HEAD returns GET's status and headers with an empty body.
+
+    FastAPI below 0.170 answers this HEAD with 405 unless the middleware is
+    installed.
+    """
     app = _make_app_with_head_support()
     with TestClient(app) as client:
         get_resp = client.get("/thing")
@@ -56,8 +65,12 @@ def test_head_returns_200_and_headers_but_no_body() -> None:
     assert get_resp.content == b"hello world"
 
 
-def test_head_without_middleware_gets_405() -> None:
-    """Guard the premise: FastAPI's default behaviour for HEAD on a GET-only route is 405."""
+def test_head_without_middleware_follows_the_fastapi_version() -> None:
+    """A bare app answers HEAD on a GET-only route with 405 below FastAPI 0.170, and with 200 from 0.170.0.
+
+    The middleware stays because the FastAPI floor, 0.133, predates 0.170.
+    Reconsider it when the floor reaches 0.170.
+    """
     app = FastAPI()
 
     @app.get("/thing")
@@ -66,10 +79,10 @@ def test_head_without_middleware_gets_405() -> None:
 
     with TestClient(app) as client:
         r = client.head("/thing")
-    # If Starlette starts auto-adding HEAD later, this test breaks
-    # loudly — that's fine, it means the middleware is redundant and
-    # can be removed. Until then it's what motivates the middleware.
-    assert r.status_code == 405
+    # A third status means FastAPI changed its HEAD handling again; read its
+    # release notes before changing either number.
+    expected = 200 if Version(fastapi.__version__) >= _FASTAPI_SERVES_HEAD else 405
+    assert r.status_code == expected
 
 
 def test_head_still_405s_on_actually_unsupported_paths() -> None:

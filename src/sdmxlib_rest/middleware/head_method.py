@@ -1,10 +1,11 @@
 """HEAD → GET rewriter so every GET route also serves HEAD.
 
 FastAPI's ``@router.get(...)`` registers the route with ``methods=["GET"]``.
-Starlette then answers HEAD requests to the same path with **405 Method
-Not Allowed**, which breaks any client that HEADs before GETing —
+FastAPI below 0.170 then answers HEAD requests to the same path with **405
+Method Not Allowed**, which breaks any client that HEADs before GETing —
 ``curl -I``, RFC 7232 validators, spec-conformance runners, and CDN
-prefetchers all do this.
+prefetchers all do this. FastAPI 0.170.0 and later answer such a HEAD
+themselves; the supported range starts at 0.133, so the middleware stays.
 
 Rather than plumb ``methods=["GET", "HEAD"]`` through every route
 declaration (dozens of decorators across ``routes/`` and ``v1/``), this
