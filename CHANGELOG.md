@@ -8,6 +8,19 @@ Changes, Features, Bug Fixes and so on), and the release PR edits it. Releases
 The project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html);
 before 1.0, a minor release may break.
 
+## [0.16.0] - 2026-12-29
+
+### Breaking Changes
+
+- **deps**: Adopt sdmxlib 0.107.0 (GH-130)
+  - Requires `sdmxlib>=0.107.0,<0.108`. Upgrade sdmxlib to 0.107.x in the same environment; sdmxlib 0.106.x, which 0.15.0 allowed, no longer satisfies the requirement.
+  - sdmxlib 0.107 keeps store schema 2.55, canonical form 2, the manifest format and the Inventory format. An edition sealed with sdmxlib 0.100.1 or later opens unchanged.
+  - sdmxlib 0.107 breaks `sdmxlib.migration`: `plan(..., held=)` on `Target.fmr` asks a new question, `fmr.held-version`, and `Plan.apply` raises until it is answered. sdmxlib-rest does not call it; a consumer that does follows sdmxlib's changelog.
+
+### Testing
+
+- State the bare-app HEAD premise by FastAPI version. FastAPI 0.170.0 answers HEAD on a GET-only route with 200; `HeadMethodMiddleware` is unchanged, because FastAPI 0.133 to 0.169 answer 405 without it.
+
 ## [0.15.0] - 2026-12-24
 
 ### Breaking Changes
